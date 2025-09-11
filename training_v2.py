@@ -115,8 +115,8 @@ def setup_lora_with_inspection(model):
     
     # Configure LoRA
     lora_config = LoraConfig(
-        r=16,  # Increased rank for better performance
-        lora_alpha=32,
+        r=8,  # Increased rank for better performance
+        lora_alpha=16,
         target_modules=target_modules,
         lora_dropout=0.1,
         bias="none",
@@ -237,7 +237,7 @@ def format_and_tokenize(example, tokenizer, max_length=512):
     
     tokenized = tokenizer(
         text,
-        padding=False,
+        padding= "max_length",
         truncation=True,
         max_length=max_length,
         return_tensors=None
@@ -445,11 +445,12 @@ def resumable_progressive_training(model_path, num_epochs=3, chunk_size=2000,
             training_args = TrainingArguments(
                 output_dir=f"./temp_training",
                 per_device_train_batch_size=1,
-                gradient_accumulation_steps=4,  # Reduced for stability
+                gradient_accumulation_steps=8,  # Reduced for stability
                 num_train_epochs=1,
-                learning_rate=1e-4,  # More conservative learning rate
+                learning_rate=2e-5,  # More conservative learning rate
                 save_strategy="no",
-                eval_strategy="no",  # Disable evaluation during chunks to save memory
+                eval_strategy="steps",
+                eval_steps=100,# Disable evaluation during chunks to save memory
                 logging_steps=20,
                 fp16=True,
                 optim="paged_adamw_8bit",
@@ -458,7 +459,7 @@ def resumable_progressive_training(model_path, num_epochs=3, chunk_size=2000,
                 remove_unused_columns=False,
                 dataloader_pin_memory=False,
                 dataloader_num_workers=0,
-                warmup_steps=5,
+                warmup_steps=10,
                 ddp_find_unused_parameters=False,
                 max_grad_norm=1.0,  # Gradient clipping for stability
             )
@@ -467,6 +468,7 @@ def resumable_progressive_training(model_path, num_epochs=3, chunk_size=2000,
             trainer = Trainer(
                 model=model,
                 train_dataset=chunk_dataset,
+                eval_dataset=val_dataset, 
                 args=training_args,
                 data_collator=data_collator
             )

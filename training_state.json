@@ -1,11 +1,11 @@
 {
   "current_epoch": 0,
-  "current_chunk": 33,
-  "completed_chunks": 35,
+  "current_chunk": 129,
+  "completed_chunks": 138,
   "total_chunks": 690,
   "chunk_size": 1500,
   "training_start_time": "2025-09-04T12:48:02.217960",
-  "last_checkpoint": "./checkpoints/epoch_1_chunk_33_samples_49500",
+  "last_checkpoint": "./checkpoints/epoch_1_chunk_129_samples_193500",
   "best_eval_loss": Infinity,
   "training_complete": false
 }
